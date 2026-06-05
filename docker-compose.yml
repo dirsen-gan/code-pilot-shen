@@ -1,0 +1,20 @@
+services:
+  code-pilot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: code-pilot-backend:1.0.0
+    container_name: code-pilot
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      # Persist the pre-ingested vector store and SQLite DB across container
+      # rebuilds — without these mounts every restart wipes user data.
+      - ./.chroma:/app/.chroma
+      - ./db_data:/app/db_data
+    environment:
+      # Override the SQLite path so it lands in the mounted volume.
+      DATABASE_URL: sqlite+aiosqlite:////app/db_data/code_pilot.db
+    restart: unless-stopped
